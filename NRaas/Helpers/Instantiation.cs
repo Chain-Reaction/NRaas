@@ -77,6 +77,16 @@ namespace NRaas.CommonSpace.Helpers
             return result;
         }
 
+        public static bool IsInHiddenRoom(Vector3 pos)
+        {
+            if (pos == Vector3.Invalid) return false;
+
+            Lot lot = LotManager.GetLotAtPoint(pos);
+            if ((lot == null) || (lot.IsWorldLot)) return false;
+
+            return lot.IsRoomHidden(World.GetRoomId(pos));
+        }
+
         public static bool AttemptToPutInSafeLocation(Sim ths, bool allowHibernate)
         {
             return AttemptToPutInSafeLocation(ths, Vector3.Invalid, allowHibernate);
@@ -105,7 +115,24 @@ namespace NRaas.CommonSpace.Helpers
                     try
                     {
                         Vector3 fwd;
-                        ths.SetPosition(FindRoutableLocation(ths, pos, out fwd));
+                        Vector3 spot = FindRoutableLocation(ths, pos, out fwd);
+                        if (IsInHiddenRoom(spot))
+                        {
+                            // The destination of a failed route can lie behind a wall, in a room the lot hides from play
+                            // (the black void a builder leaves behind a bar). Let the game pick a safe spot instead.
+                            Vector3 safe, safeFwd;
+                            if (ths.AttemptToFindSafeLocation(false, out safe, out safeFwd))
+                            {
+                                spot = safe;
+                                fwd = safeFwd;
+                            }
+                            else if (destination != Vector3.Invalid)
+                            {
+                                return AttemptToPutInSafeLocation(ths, Vector3.Invalid, allowHibernate);
+                            }
+                        }
+
+                        ths.SetPosition(spot);
                         ths.SetForward(fwd);
                         ths.RemoveFromWorld();
                         ths.AddToWorld();
