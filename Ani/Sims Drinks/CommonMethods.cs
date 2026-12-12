@@ -59,6 +59,9 @@ namespace Alcohol
                 {
                     foreach (Household h in hList)
                     {
+                        //A disposed household has no real estate manager
+                        if (h == null || h.RealEstateManager == null) continue;
+
                         pd = h.RealEstateManager.FindProperty(lot);
                         if (pd != null && pd.Owner != null)
                         {
@@ -79,7 +82,8 @@ namespace Alcohol
         public static bool IsSociable(Sim sim)
         {
             bool sociable = true;
-            if (sim.CareerManager.Occupation != null)
+            //Service sims and sims being torn down can have no career manager
+            if (sim.CareerManager != null && sim.CareerManager.Occupation != null)
             {
                 if (sim.CareerManager.Occupation.IsAtWork || ((sim != null) && Occupation.SimIsWorkingAtJobOnLot(sim, sim.LotCurrent)))
                 {
