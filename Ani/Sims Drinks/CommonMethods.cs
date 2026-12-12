@@ -52,7 +52,8 @@ namespace Alcohol
             if (lot != null)
             {
 
-                List<Household> hList = new List<Household>(Sims3.Gameplay.Queries.GetObjects<Household>());
+                //EA's own household list, read in place: Queries.GetObjects plus the copy costs far more on every drink
+                List<Household> hList = Household.sHouseholdList;
 
                 Sims3.Gameplay.RealEstate.PropertyData pd = null;
                 if (hList != null && hList.Count > 0)
