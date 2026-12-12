@@ -52,13 +52,17 @@ namespace Alcohol
             if (lot != null)
             {
 
-                List<Household> hList = new List<Household>(Sims3.Gameplay.Queries.GetObjects<Household>());
+                //EA's own household list, read in place: Queries.GetObjects plus the copy costs far more on every drink
+                List<Household> hList = Household.sHouseholdList;
 
                 Sims3.Gameplay.RealEstate.PropertyData pd = null;
                 if (hList != null && hList.Count > 0)
                 {
                     foreach (Household h in hList)
                     {
+                        //A disposed household has no real estate manager
+                        if (h == null || h.RealEstateManager == null) continue;
+
                         pd = h.RealEstateManager.FindProperty(lot);
                         if (pd != null && pd.Owner != null)
                         {
@@ -79,7 +83,8 @@ namespace Alcohol
         public static bool IsSociable(Sim sim)
         {
             bool sociable = true;
-            if (sim.CareerManager.Occupation != null)
+            //Service sims and sims being torn down can have no career manager
+            if (sim.CareerManager != null && sim.CareerManager.Occupation != null)
             {
                 if (sim.CareerManager.Occupation.IsAtWork || ((sim != null) && Occupation.SimIsWorkingAtJobOnLot(sim, sim.LotCurrent)))
                 {

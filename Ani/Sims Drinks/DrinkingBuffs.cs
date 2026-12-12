@@ -27,14 +27,9 @@ namespace Alcohol
 
                 DrunkState state = DrunkState.None;
 
-                //The counter
-                if (!sim.BuffManager.HasElement(counter))
-                    sim.BuffManager.AddElement(counter, origin);
-                else
-                {
-                    sim.BuffManager.RemoveElement(counter);
-                    sim.BuffManager.AddElement(counter, origin);
-                }
+                //The counter. Adding a buff the Sim already has restarts its timer (Buff.OnReAddition) and
+                //updates the moodlet panel once, later; remove + add rebuilt the panel twice on every drink
+                sim.BuffManager.AddElement(counter, origin);
 
                 //Give moodlets
                 if (sim.BuffManager.HasElement(buzzed))
@@ -69,7 +64,7 @@ namespace Alcohol
                         sim.BuffManager.AddElement(drunk, origin);
                         break;
                     case DrunkState.Drunk:
-                        sim.BuffManager.RemoveElement(drunk);
+                        //Same buff again: adding it restarts its timer
                         sim.BuffManager.AddElement(drunk, origin);
                         break;
                     case DrunkState.Hangover:

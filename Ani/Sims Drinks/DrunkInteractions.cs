@@ -25,6 +25,9 @@ namespace Alcohol {
         /// <param name="sim"></param>
         public static void DoDrunkInteraction(Sim sim)
         {
+            //The buff can time out on a sim that has left the world or is between lots
+            if (sim == null || sim.HasBeenDestroyed || !sim.InWorld || sim.LotCurrent == null) return;
+
             if (ActionToSelf(sim))
             {   
                 DoInteractionToSelf(sim);
@@ -88,7 +91,7 @@ namespace Alcohol {
             if (lotOwner != null && lotOwner == sim.Household)
                 isSimLotOwner = true;
 
-            if (nectar && sim.LotCurrent.IsCommunityLot && !isSimLotOwner)
+            if (nectar && sim.LotCurrent != null && sim.LotCurrent.IsCommunityLot && !isSimLotOwner)
                 sim.ModifyFunds(-pay);
 
         }
@@ -121,6 +124,7 @@ namespace Alcohol {
             }
 
             InteractionInstance instance3 = definition.CreateInstance(sim, sim, priority, false, true);
+            if (instance3 == null || sim.InteractionQueue == null) return;
 
             sim.InteractionQueue.Add(instance3);
 
@@ -132,9 +136,13 @@ namespace Alcohol {
         private static List<Sim> ReturnSimsOnLot(Sim sim)
         {
             List<Sim> sims = new List<Sim>();
+            if (sim.LotCurrent == null) return sims;
 
             foreach (Sim s in sim.LotCurrent.GetSims())
             {
+                //The drinker is not their own partner
+                if (s == null || s == sim || s.SimDescription == null) continue;
+
                 //Don't do interactions with sims at work (bartenders, pianist...)
                 if (s.SimDescription.ChildOrAbove && CommonMethods.IsSociable(s))
                 {
