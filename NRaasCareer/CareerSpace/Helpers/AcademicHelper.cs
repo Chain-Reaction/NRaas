@@ -247,6 +247,9 @@ namespace NRaas.CareerSpace.Helpers
                     SimDescription sim = cEvent.Career.OwnerDescription;
                     if (sim == null) return;
 
+                    // The listener is delayed: the Sim may have been deleted since the hire, which leaves CareerManager null
+                    if (sim.CareerManager == null) return;
+
                     AcademicDegreeManager degreeManager = sim.CareerManager.DegreeManager;
                     if (degreeManager == null) return;
 
