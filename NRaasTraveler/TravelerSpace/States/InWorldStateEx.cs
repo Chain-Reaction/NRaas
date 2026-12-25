@@ -460,13 +460,9 @@ namespace NRaas.TravelerSpace.States
                     {
                         if (GameUtils.IsAnyTravelBasedWorld())
                         {
-                            if ((dyingSims != null) && (AgingManager.NumberAgingYearsElapsed != -1f))
+                            if ((dyingSims != null) && (AgingManager.NumberAgingYearsElapsed != -1f) && (SimClock.ElapsedTime(TimeUnit.Days) > 1))
                             {
                                 float yearsGone = GameStates.NumberAgingYearsElapsed - AgingManager.NumberAgingYearsElapsed;
-                                if (AgingManager.NumberAgingYearsElapsed <= 0f)
-                                {
-                                    yearsGone = 0f;
-                                }
 
                                 // Custom function
                                 FixUpAfterTravel(yearsGone, dyingSims);
