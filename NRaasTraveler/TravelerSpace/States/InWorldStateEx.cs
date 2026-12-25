@@ -45,7 +45,24 @@ namespace NRaas.TravelerSpace.States
             GenerateOffspringEx.PossiblyGenerateOffspring(dyingSims, yearsGone);
 
             int maxActions = StoryProgressionService.kTravellingMaxActions;
-            if (!CrossWorldControl.sRetention.mPerformTravelActions)
+            if (CrossWorldControl.sRetention.mPerformTravelActions && (yearsGone > 0f))
+            {
+                if (AgingManager.Singleton != null)
+                {
+                    int daysGone = (int)(yearsGone * AgingManager.Singleton.SimDaysPerAgingYear);
+                    msg += Common.NewLine + "DaysGone: " + daysGone;
+                    int num = 0;
+                    for (int i = 1; (i <= daysGone) && (num < maxActions); i++)
+                    {
+                        num += RandomUtil.GetInt(StoryProgressionService.kActionsMin, StoryProgressionService.kActionsMax);
+                    }
+                    if (num < maxActions)
+                    {
+                        maxActions = num;
+                    }
+                }
+            }
+            else
             {
                 maxActions = 0;
             }
@@ -443,7 +460,7 @@ namespace NRaas.TravelerSpace.States
                     {
                         if (GameUtils.IsAnyTravelBasedWorld())
                         {
-                            if ((dyingSims != null) && (AgingManager.NumberAgingYearsElapsed != -1f))
+                            if ((dyingSims != null) && (AgingManager.NumberAgingYearsElapsed != -1f) && (SimClock.ElapsedTime(TimeUnit.Days) > 1))
                             {
                                 float yearsGone = GameStates.NumberAgingYearsElapsed - AgingManager.NumberAgingYearsElapsed;
 
