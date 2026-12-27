@@ -449,8 +449,8 @@ namespace NRaas
                     }
                 }
 
-                FutureDescendantService instance = FutureDescendantServiceEx.GetInstance();
-                if (Sims3.UI.Responder.Instance.InLiveMode && Traveler.Settings.mDisableDescendants && instance.mEventListeners.Count > 0)
+                FutureDescendantService instance = FutureDescendantService.GetInstance();
+                if (instance != null && Sims3.UI.Responder.Instance.InLiveMode && Traveler.Settings.mDisableDescendants && instance.mEventListeners.Count > 0)
                 {
                     instance.CleanUpEventListeners();
                 }
