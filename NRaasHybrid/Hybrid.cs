@@ -215,15 +215,22 @@ namespace NRaas
                     Motive motive = null;
                     if (sim.SimDescription.IsMatureMermaid)
                     {
-                        if (sim.CurrentInteraction != null && sim.CurrentInteraction.HasCommodityUpdate(CommodityKind.MermaidDermalHydration)) continue;
-
                         motive = sim.Motives.GetMotive(CommodityKind.MermaidDermalHydration);
+                        if (sim.CurrentInteraction != null && sim.CurrentInteraction.HasCommodityUpdate(CommodityKind.MermaidDermalHydration))
+                        {
+                            // The rain may have left the motive held, and a held motive takes nothing from the interaction
+                            if (motive != null) motive.mInstanceHasDecay = true;
+                            continue;
+                        }
                     }
                     else
                     {
-                        if (sim.CurrentInteraction != null && sim.CurrentInteraction.HasCommodityUpdate(CommodityKind.Hygiene)) continue;
-
                         motive = sim.Motives.GetMotive(CommodityKind.Hygiene);
+                        if (sim.CurrentInteraction != null && sim.CurrentInteraction.HasCommodityUpdate(CommodityKind.Hygiene))
+                        {
+                            if (motive != null) motive.mInstanceHasDecay = true;
+                            continue;
+                        }
                     }
 
                     if (motive == null)
@@ -300,6 +307,8 @@ namespace NRaas
                     }
                     else
                     {
+                        motive.mInstanceHasDecay = true;
+
                         float val = Hybrid.Settings.mPlantSimRainHydrationAmount[0];
                         motive.UIArrow = Motives.MotiveChangeArrows.OnePositiveArrow;
 
@@ -312,15 +321,11 @@ namespace NRaas
                         {
                             val = Hybrid.Settings.mPlantSimRainHydrationAmount[1];
                             motive.UIArrow = Motives.MotiveChangeArrows.TwoPositiveArrow;
-
-
-                            if (motive != null)
-                            {
-                                float hoursPassed = 2 / 60;
-                                motive.SetValue(sim, motive.Value + val, hoursPassed);
-                                motive.mInstanceHasDecay = false;
-                            }
                         }
+
+                        float hoursPassed = 2 / 60;
+                        motive.SetValue(sim, System.Math.Min(motive.Value + val, motive.Tuning.Max), hoursPassed);
+                        motive.mInstanceHasDecay = false;
                     }
                 }
             }
