@@ -48,22 +48,24 @@ namespace NRaas.HybridSpace.MagicControls
 
         public override bool IsFailure(Sim actor, IInteractionProxy proxy, IMagicalDefinition definition, out bool epicFailure)
         {
-            bool fail = true;
+            bool success = true;
 
             epicFailure = false;
 
             SpellcastingSkill spellcasting = actor.SkillManager.GetElement(SkillNames.Spellcasting) as SpellcastingSkill;
-            MagicWand wand = MagicWand.GetWandToUse(actor, spellcasting);
+
+            // The wand in use has left the inventory by now, so GetWandToUse() does not find it
+            MagicWand wand = proxy.Wand;
             if (wand != null)
             {
-                fail = RandomUtil.RandomChance(wand.SuccessChance(actor, GetMinSkillLevel(definition), spellcasting.SkillLevel));
-                if (fail)
+                success = RandomUtil.RandomChance(wand.SuccessChance(actor, GetMinSkillLevel(definition), spellcasting.SkillLevel));
+                if (!success)
                 {
                     epicFailure = RandomUtil.RandomChance(wand.EpicFailChance(actor));
                 }
             }
 
-            return !fail;
+            return !success;
         }
 
         protected override bool IsAvailable(Sim sim, IMagicalDefinition definition)
