@@ -24,6 +24,9 @@ namespace NRaas.CommonSpace.Helpers
         }
         public static void OnTermCompleted(AcademicCareer ths, float gradeAsPercentage)
         {
+            // EA dismisses the professors along with the students, and nothing hires new ones
+            if (ths.IsProfessor) return;
+
             if (ths.OwnerDescription == null)
             {
                 throw new NullReferenceException("OwnerDescription");
