@@ -88,10 +88,7 @@ namespace NRaas.CareerSpace.SelfEmployment
                     Household house = null;
                     SimDescription targetDesc = SimDescription.Find(value.Key);
 
-                    if (targetDesc == null)
-                    {
-                        replace.Add(value.Key, 0);
-                    } else
+                    if (targetDesc != null)
                     {
                         house = targetDesc.Household;
                     }
@@ -113,6 +110,11 @@ namespace NRaas.CareerSpace.SelfEmployment
                             {
                                 success = true;
                             }
+                        }
+                        else
+                        {
+                            // Paid in full, do not charge it again next time
+                            replace.Add(value.Key, value.Value - remains);
                         }
 
                         cash += remains;
