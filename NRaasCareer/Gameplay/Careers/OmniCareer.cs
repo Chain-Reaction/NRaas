@@ -504,6 +504,14 @@ namespace NRaas.Gameplay.Careers
         {
             try
             {
+                if (OwnerDescription.Occupation != this)
+                {
+                    // The sim left this career
+                    AlarmManager.Global.RemoveAlarm(mStipendAlarm);
+                    mStipendAlarm = AlarmHandle.kInvalidHandle;
+                    return;
+                }
+
                 PayStipend(Stipend);
             }
             catch (Exception e)
@@ -928,7 +936,22 @@ namespace NRaas.Gameplay.Careers
                 {
                     value.Set(this);
 
-                    value.Career.RegularWorkDayEndAlarmHandler();
+                    // Only the actual career may be demoted, otherwise the inner one takes the demotion and the level never changes
+                    bool demote = value.Career.mDemoteEndOfNextShift;
+                    float performance = value.Career.mPerformance;
+
+                    value.Career.mDemoteEndOfNextShift = false;
+                    value.Career.mPerformance = 0;
+
+                    try
+                    {
+                        value.Career.RegularWorkDayEndAlarmHandler();
+                    }
+                    finally
+                    {
+                        value.Career.mDemoteEndOfNextShift = demote;
+                        value.Career.mPerformance = performance;
+                    }
 
                     value.Reset(this);
                 }
@@ -1447,8 +1470,14 @@ namespace NRaas.Gameplay.Careers
                     }
                 }
 
+                TraitNames rewardTrait;
+                bool isTrait = ParserFunctions.TryParseEnum<TraitNames>(newLevel.PromotionRewardData, out rewardTrait, TraitNames.Unknown);
+
                 foreach (OmniValue value in mValues.Values)
                 {
+                    // The other careers would only create the same reward object again
+                    if (!(value.Career is Business) && !(value.Career is Journalism) && !((value.Career is LawEnforcement) && (newLevel.PromotionRewardData != "ComputerLaptop")) && !(isTrait && (value.Career is Criminal))) continue;
+
                     value.Set(this);
 
                     value.Career.GivePromotionRewardObjects(newLevel);
