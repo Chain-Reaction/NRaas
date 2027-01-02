@@ -270,7 +270,7 @@ namespace NRaas.CommonSpace.Helpers
                 return false;
             }
 
-            string reason = CheckForReasonsToFailTravel(actor.SimDescription, filter, WorldName.Undefined, false, testMoveRequested);
+            string reason = CheckForReasonsToFailTravel(actor.SimDescription, filter, WorldName.University, false, testMoveRequested);
             if (!string.IsNullOrEmpty(reason))
             {
                 callback = delegate { return reason; };
