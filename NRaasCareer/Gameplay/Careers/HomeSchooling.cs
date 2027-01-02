@@ -138,6 +138,15 @@ namespace NRaas.Gameplay.Careers
 
                 if (schoolDay)
                 {
+                    // FinishWorking() resets the homework, so finished homework must be handed in before
+                    if ((SimTypes.IsSelectable(OwnerDescription)) && (OwnersHomework != null) && (OwnersHomework.PercentComplete >= 100f))
+                    {
+                        // FinishWorking() counts this day too
+                        int daysWithA = mConsecutiveDaysWithA;
+                        HandleHomework(OwnerDescription.CreatedSim, false);
+                        mConsecutiveDaysWithA = Math.Min(daysWithA, mConsecutiveDaysWithA);
+                    }
+
                     // Handles the Field Trip situations
                     RegularWorkDayStartAlarmHandler();
 
