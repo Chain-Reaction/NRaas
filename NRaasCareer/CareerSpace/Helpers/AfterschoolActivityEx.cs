@@ -10,6 +10,7 @@ using Sims3.Gameplay.Core;
 using Sims3.Gameplay.Interactions;
 using Sims3.Gameplay.Interfaces;
 using Sims3.Gameplay.Objects.Insect;
+using Sims3.Gameplay.Opportunities;
 using Sims3.Gameplay.PetObjects;
 using Sims3.Gameplay.Skills;
 using Sims3.Gameplay.Utilities;
@@ -200,6 +201,20 @@ namespace NRaas.CareerSpace.Helpers
             return AfterschoolActivity.HasCompletedRecitalForType(school, activityType);
         }
 
+        // The activity holds the "audition offered" and "recital offered" flags, so each student needs its own
+        public static AfterschoolActivity CreateActivity(AfterschoolActivity source)
+        {
+            AfterschoolActivity activity = new AfterschoolActivity(source.CurrentActivityType);
+            activity.DaysForActivity = source.DaysForActivity;
+            activity.ActivitySkillNameList = new List<SkillNames>(source.ActivitySkillNameList);
+            return activity;
+        }
+
+        public static bool HasRecital(AfterschoolActivityType type)
+        {
+            return (AfterschoolActivity.GetRecitalOppNameForActivityType(type) != OpportunityNames.Undefined);
+        }
+
         public static bool AddNewActivity(SimDescription actor, AfterschoolActivityType activityType)
         {
             School school = actor.CareerManager.School;
@@ -213,7 +228,17 @@ namespace NRaas.CareerSpace.Helpers
             }
 
             // Custom
-            school.AfterschoolActivities.Add(AfterschoolActivityBooter.GetActivity(activityType).mActivity);
+            // EA stops its graduation check at the first activity without a recital, so the ones with a recital go first
+            int index = school.AfterschoolActivities.Count;
+            if (HasRecital(activityType))
+            {
+                while ((index > 0) && (!HasRecital(school.AfterschoolActivities[index - 1].CurrentActivityType)))
+                {
+                    index--;
+                }
+            }
+
+            school.AfterschoolActivities.Insert(index, CreateActivity(AfterschoolActivityBooter.GetActivity(activityType).mActivity));
 
             string name = activityType.ToString();
 
