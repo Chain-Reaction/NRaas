@@ -45,6 +45,15 @@ namespace NRaas.HybridSpace.Interactions
             interactions.Replace<Sim, MagicWand.SpellcastingDuel.Definition>(Singleton);
         }
 
+        // EA's duel asks only for a wand, so a tired or unskilled witch can take part
+        private static MagicControl GetControl(Sim sim, IMagicalDefinition definition)
+        {
+            MagicControl control = MagicControl.GetBestControl(sim, definition);
+            if ((control == null) && (sim.SimDescription.IsWitch)) return WitchControl.sControl;
+
+            return control;
+        }
+
         public override bool Run()
         {
             try
@@ -104,10 +113,10 @@ namespace NRaas.HybridSpace.Interactions
                     mRouteComplete = true;
                 }
 
-                MagicControl controlX = MagicControl.GetBestControl(mChallengerSim, definition);
+                MagicControl controlX = GetControl(mChallengerSim, definition);
                 if (controlX == null) return false;
 
-                MagicControl controlY = MagicControl.GetBestControl(mDefenderSim, definition);
+                MagicControl controlY = GetControl(mDefenderSim, definition);
                 if (controlY == null) return false;
  
                 StandardEntry(true);

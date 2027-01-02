@@ -46,7 +46,7 @@ namespace NRaas.HybridSpace.MagicControls
         {
             epicFailure = false;
 
-            return (GetMinSkillLevel(definition) < actor.SkillManager.GetSkillLevel(SkillNames.FairyMagic));
+            return (actor.SkillManager.GetSkillLevel(SkillNames.FairyMagic) < GetMinSkillLevel(definition));
         }
 
         protected override bool IsAvailable(Sim sim, IMagicalDefinition definition)
