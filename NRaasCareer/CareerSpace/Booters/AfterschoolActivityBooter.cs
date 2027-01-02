@@ -229,6 +229,11 @@ namespace NRaas.CareerSpace.Booters
                             }
                         }
                     }
+
+                    // See AfterschoolActivityEx.AddNewActivity
+                    List<AfterschoolActivity> withRecital = school.AfterschoolActivities.FindAll(item => AfterschoolActivityEx.HasRecital(item.CurrentActivityType));
+                    school.AfterschoolActivities.RemoveAll(item => AfterschoolActivityEx.HasRecital(item.CurrentActivityType));
+                    school.AfterschoolActivities.InsertRange(0, withRecital);
                 }
             }
         }

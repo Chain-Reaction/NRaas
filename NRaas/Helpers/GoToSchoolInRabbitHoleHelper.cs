@@ -294,6 +294,9 @@ namespace NRaas.CommonSpace.Helpers
         {
             try
             {
+                // Without an activity, PostDetentionLoop already finished the school day
+                if (!ths.mParticipatedInAfterschoolActivity) return;
+
                 if (afterSchoolLoop != null)
                 {
                     ths.Target.ClearAmbientSounds(ths.Target);
